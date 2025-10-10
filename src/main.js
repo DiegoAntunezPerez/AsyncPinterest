@@ -1,29 +1,34 @@
 import { createHeader } from './components/header/header.js'
-import { getPhotos, searchPhotos } from './components/service/unsplash.js'
+import { fetchPhotos } from './components/service/unsplash.js'
 import { createGallery, printPhotos } from './components/gallery/gallery.js'
 
 const app = document.querySelector('#app')
 app.append(createHeader(), createGallery())
 
 let photosInicio = []
-const form = document.querySelector('.search')
-const input = form?.querySelector('input')
 
-getPhotos()
+fetchPhotos()
   .then((photos) => {
     photosInicio = photos
     printPhotos(photos)
   })
-  .catch((err) => console.log('Error al pedir fotos:', err))
+  .catch((err) => console.log('Error al cargar las fotos', err))
 
-form?.addEventListener('submit', (event) => {
-  event.preventDefault()
+const form = document.querySelector('.search')
+const input = form?.querySelector('input')
+
+form?.addEventListener('submit', (e) => {
+  e.preventDefault()
   const q = input.value.trim()
   if (!q) return
-  searchPhotos(q).then(printPhotos)
+  fetchPhotos(q)
+    .then(printPhotos)
+    .catch((err) => console.log('Error al cargar resultados de búsqueda', err))
   input.value = ''
 })
-const logoBtn = document.querySelector('.logo')
-logoBtn?.addEventListener('click', () => {
+
+const logo = document.querySelector('.logo')
+logo?.addEventListener('click', (e) => {
+  e.preventDefault()
   printPhotos(photosInicio)
 })

@@ -1,15 +1,21 @@
+import './header.css'
 export const createHeader = () => {
   const header = document.createElement('header')
   header.classList.add('topbar')
 
-  const logoBtn = document.createElement('img')
-  logoBtn.src = '/src/components/assets/Pinterest-logo.png'
-  logoBtn.alt = 'Logo Pinterest'
+  const logoBtn = document.createElement('a')
+  logoBtn.href = './index.html'
   logoBtn.classList.add('logo')
+
+  const logoImg = document.createElement('img')
+  logoImg.src =
+    'https://images.seeklogo.com/logo-png/27/1/pinterest-logo-png_seeklogo-273800.png'
+  logoImg.alt = 'Logo Pinterest'
+  logoBtn.appendChild(logoImg)
+  header.appendChild(logoBtn)
 
   const left = document.createElement('div')
   left.classList.add('left')
-
   const nav = document.createElement('nav')
   const ul = document.createElement('ul')
   ul.classList.add('opciones')
@@ -28,40 +34,47 @@ export const createHeader = () => {
 
   const center = document.createElement('div')
   center.classList.add('center')
-
   const form = document.createElement('form')
   form.classList.add('search')
-
   const icon = document.createElement('img')
-  icon.src = '/src/components/assets/search.svg'
+  icon.src = '/assets/search.svg'
   icon.alt = 'Buscar'
-
   const input = document.createElement('input')
   input.type = 'text'
   input.placeholder = 'Buscar'
-
   form.append(icon, input)
   center.append(form)
 
-  const right = document.createElement('div')
+  const right = document.createElement('nav')
   right.classList.add('right')
+  const ulRight = document.createElement('ul')
+  ulRight.classList.add('icons')
 
-  const bell = document.createElement('img')
-  bell.src = '/src/components/assets/bell-fill.svg'
-  bell.alt = 'Notificaciones'
-  bell.classList.add('icon')
+  const icons = [
+    { src: '/assets/bell-fill.svg', alt: 'Notificaciones' },
+    { src: '/assets/chat-dots-fill.svg', alt: 'Mensajes' },
+    { src: '/assets/person-fill.svg', alt: 'Perfil' }
+  ]
 
-  const chat = document.createElement('img')
-  chat.src = '/src/components/assets/chat-dots-fill.svg'
-  chat.alt = 'Mensajes'
-  chat.classList.add('icon')
+  for (const icon of icons) {
+    const li = document.createElement('li')
+    const btn = document.createElement('button')
+    btn.classList.add('icon')
 
-  const profile = document.createElement('img')
-  profile.src = '/src/components/assets/person-fill.svg'
-  profile.alt = 'Perfil'
-  profile.classList.add('icon', 'user')
+    if (icon.alt === 'Perfil') {
+      btn.classList.add('user')
+    }
 
-  right.append(bell, chat, profile)
+    const img = document.createElement('img')
+    img.src = icon.src
+    img.alt = icon.alt
+
+    btn.append(img)
+    li.append(btn)
+    ulRight.append(li)
+  }
+
+  right.append(ulRight)
   header.append(left, center, right)
 
   return header

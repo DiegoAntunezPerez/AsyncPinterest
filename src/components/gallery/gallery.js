@@ -1,5 +1,8 @@
+import './gallery.css'
+import { createBadge } from '../badge/badge.js'
+
 export const createGallery = () => {
-  const section = document.createElement('section')
+  const section = document.createElement('main')
   section.id = 'gallery'
   return section
 }
@@ -8,6 +11,11 @@ export const printPhotos = (photos) => {
   const gallery = document.querySelector('#gallery')
   if (!gallery) return
   gallery.innerHTML = ''
+
+  if (!photos || photos.length === 0) {
+    gallery.innerHTML = '<p class="error">No se encontraron resultados</p>'
+    return
+  }
 
   for (const photo of photos) {
     const card = document.createElement('article')
@@ -21,44 +29,39 @@ export const printPhotos = (photos) => {
     const badges = document.createElement('div')
     badges.classList.add('badges')
 
-    const leftBadge = document.createElement('div') // Div de contador camara
-    leftBadge.classList.add('badge', 'left1')
-    const camIcon = document.createElement('img')
-    camIcon.src = '/src/components/assets/camera-fill.svg'
-    camIcon.alt = 'Fotos'
-    const totalSpan = document.createElement('span')
-    totalSpan.textContent = `+${photo.user?.total_photos ?? 0}`
-    leftBadge.append(camIcon, totalSpan)
+    const cameraBadge = createBadge(
+      '/assets/camera-fill.svg',
+      `+${photo.user?.total_photos ?? 0}`,
+      'badge-left'
+    )
+    const likesBadge = createBadge(
+      '/assets/suit-heart-fill.svg',
+      `${photo.likes ?? 0}`,
+      'badge-right'
+    )
 
-    const rightBadge = document.createElement('div') // Div de contador de likes
-    rightBadge.classList.add('badge', 'right1')
-    const heartIcon = document.createElement('img')
-    heartIcon.src = '/src/components/assets/suit-heart-fill.svg'
-    heartIcon.alt = 'Likes'
-    const likesSpan = document.createElement('span')
-    likesSpan.textContent = `${photo.likes ?? 0}`
-    rightBadge.append(heartIcon, likesSpan)
-
-    badges.append(leftBadge, rightBadge)
+    badges.append(cameraBadge, likesBadge)
     card.append(badges)
 
-    const visitBtn = document.createElement('button') // Creo  boton de visita
-    visitBtn.classList.add('visit')
-    visitBtn.textContent = 'Visitar'
-    card.append(visitBtn)
+    const visit = document.createElement('a')
+    visit.classList.add('visit')
+    visit.href = photo.links?.html || '#'
+    visit.target = '_blank'
+    visit.rel = 'noopener noreferrer'
+    visit.textContent = 'Visitar'
+    card.append(visit)
 
-    const avatarWrap = document.createElement('div') // Creo perfil usuario
+    const avatarWrap = document.createElement('div')
     avatarWrap.classList.add('avatar-wrap')
     const avatar = document.createElement('img')
     avatar.classList.add('avatar')
     avatar.src =
-      photo.user?.profile_image?.small ||
-      '/src/components/assets/avatar-fallback.svg'
+      photo.user?.profile_image?.small || '/assets/avatar-fallback.svg'
     avatar.alt = photo.user?.name ? `Avatar de ${photo.user.name}` : 'Avatar'
     avatarWrap.append(avatar)
     card.append(avatarWrap)
 
-    const info = document.createElement('div') // Creo la info de autor y fecha
+    const info = document.createElement('div')
     info.classList.add('meta')
 
     const name = document.createElement('p')
@@ -66,13 +69,11 @@ export const printPhotos = (photos) => {
 
     const date = document.createElement('p')
     const uploadIcon = document.createElement('img')
-    uploadIcon.src =
-      '/src/components/assets/upload_24dp_000000_FILL0_wght400_GRAD0_opsz24.svg'
+    uploadIcon.src = '/assets/upload_24dp_000000_FILL0_wght400_GRAD0_opsz24.svg'
     uploadIcon.alt = 'Subido'
     uploadIcon.classList.add('upload')
 
     date.append(uploadIcon, photo.created_at || '')
-
     info.append(name, date)
     card.append(info)
 
